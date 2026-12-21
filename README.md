@@ -34,6 +34,10 @@ provisional working name, not a cleared or registered trademark. See
 - Synthetic frozen-food sample pack with PDF, Word, Excel, CSV, LOG and TXT files.
 - Streamlit Community Cloud and Docker deployment scaffolding.
 
+## Online demonstration
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for instructions to deploy from this private GitHub repository to a public Streamlit Community Cloud URL without making the source repository public. Configure an `APP_ACCESS_CODE` and a server-side Gemini or OpenAI API key in Streamlit Secrets for a controlled customer demo.
+
 ## Quick start on macOS
 
 Python 3.11+ is required; Python 3.12 is recommended. If your Mac currently has only Python 3.9, install a newer version first. With Homebrew:
