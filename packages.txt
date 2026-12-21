@@ -1,0 +1,2 @@
+# Optional system dependency for legacy Word .doc extraction.
+antiword
