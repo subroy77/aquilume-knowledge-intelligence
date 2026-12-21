@@ -1,0 +1,47 @@
+name: Expand AQUILUME source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out private repository
+        uses: actions/checkout@v4
+
+      - name: Expand project source into repository root
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          parts=(AQUILUME_SOURCE.part*.b64)
+          if (( ${#parts[@]} > 0 )); then
+            cat "${parts[@]}" | base64 --decode > /tmp/aquilume-source.tar.xz
+            mkdir -p .bootstrap
+            tar -xJf /tmp/aquilume-source.tar.xz -C .bootstrap
+            test -f .bootstrap/AQUILUME_RAG_Studio/app.py
+            test -f .bootstrap/AQUILUME_RAG_Studio/LICENSE
+            cp -a .bootstrap/AQUILUME_RAG_Studio/. .
+            rm -rf .bootstrap AQUILUME_SOURCE.part*.b64 README_BOOTSTRAP.md LICENSE_BOOTSTRAP
+          else
+            test -f app.py
+            echo "Source already expanded; nothing to do."
+          fi
+
+      - name: Commit expanded source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Add AQUILUME RAG Studio source and proprietary notices"
+          git push
