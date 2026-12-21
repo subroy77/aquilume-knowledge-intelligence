@@ -19,17 +19,29 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           parts=(AQUILUME_SOURCE.part*.b64)
-          if (( ${#parts[@]} > 0 )); then
+          if [[ -f AQUILUME_SOURCE.tar.xz.b64 ]]; then
+            base64 --decode AQUILUME_SOURCE.tar.xz.b64 > /tmp/aquilume-source.tar.xz
+          elif (( ${#parts[@]} > 0 )); then
             cat "${parts[@]}" | base64 --decode > /tmp/aquilume-source.tar.xz
-            mkdir -p .bootstrap
-            tar -xJf /tmp/aquilume-source.tar.xz -C .bootstrap
-            test -f .bootstrap/AQUILUME_RAG_Studio/app.py
-            test -f .bootstrap/AQUILUME_RAG_Studio/LICENSE
-            cp -a .bootstrap/AQUILUME_RAG_Studio/. .
-            rm -rf .bootstrap AQUILUME_SOURCE.part*.b64 README_BOOTSTRAP.md LICENSE_BOOTSTRAP
           else
             test -f app.py
             echo "Source already expanded; nothing to do."
+            exit 0
+          fi
+          mkdir -p .bootstrap
+          tar -xJf /tmp/aquilume-source.tar.xz -C .bootstrap
+          test -f .bootstrap/AQUILUME_RAG_Studio/app.py
+          test -f .bootstrap/AQUILUME_RAG_Studio/LICENSE
+          cp -a .bootstrap/AQUILUME_RAG_Studio/. .
+          rm -rf .bootstrap AQUILUME_SOURCE.tar.xz.b64 AQUILUME_SOURCE.part*.b64 README_BOOTSTRAP.md LICENSE_BOOTSTRAP
+
+      - name: Align repository instructions
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f GITHUB_SETUP.md ]]; then
+            sed -i 's#YOUR_GITHUB_USERNAME/aquilume-rag-studio.git#subroy77/aquilume.git#g' GITHUB_SETUP.md
+            sed -i 's#aquilume-rag-studio#aquilume#g' GITHUB_SETUP.md
           fi
 
       - name: Commit expanded source
