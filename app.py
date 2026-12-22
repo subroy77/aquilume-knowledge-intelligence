@@ -28,22 +28,57 @@ st.set_page_config(page_title="AQUILUME | Knowledge Intelligence Studio", page_i
 
 st.markdown("""
 <style>
-:root { --aq-ink:#122038; --aq-muted:#64748b; --aq-line:#e3eaf2; --aq-blue:#4263eb; --aq-teal:#10a8a0; }
-.block-container { padding-top: 1.55rem; padding-bottom: 3rem; max-width: 1440px; }
-[data-testid="stSidebar"] { border-right: 1px solid rgba(100,116,139,.18); }
-.aq-hero { padding: 1.25rem 1.45rem; border-radius: 18px; background: linear-gradient(115deg,#101d37 0%,#263f70 55%,#087f83 100%); color: white; margin-bottom: 1rem; }
-.aq-kicker { letter-spacing:.16em; text-transform:uppercase; font-size:.7rem; font-weight:700; opacity:.82; }
-.aq-title { font-size:2.0rem; font-weight:750; line-height:1.14; margin:.35rem 0 .4rem 0; }
-.aq-sub { font-size:.96rem; opacity:.88; max-width:850px; }
-.aq-card { border:1px solid var(--aq-line); border-radius:14px; padding:1rem 1.05rem; background:rgba(255,255,255,.72); min-height:110px; }
-.aq-card-label { color:#64748b; font-size:.78rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
-.aq-card-value { color:#122038; font-size:1.48rem; font-weight:750; margin-top:.3rem; }
-.aq-card-note { color:#64748b; font-size:.77rem; margin-top:.15rem; }
-.aq-chip { display:inline-block; border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:.24rem .62rem; font-size:.73rem; margin-right:.32rem; }
-.aq-answer { padding:1.1rem 1.2rem; border:1px solid #dbe5f0; border-radius:14px; background:linear-gradient(180deg,#fbfdff,#f7fafc); }
-.aq-small { color:#64748b; font-size:.82rem; }
-[data-testid="stMetric"] { border:1px solid var(--aq-line); border-radius:12px; padding:.75rem; background:rgba(255,255,255,.55); }
+:root { --aq-bg:#071626; --aq-panel:#0e2238; --aq-panel-2:#122b43; --aq-text:#e8f4f7; --aq-muted:#9bb1bf; --aq-line:rgba(147,180,199,.18); --aq-teal:#42dec3; --aq-mint:#a6f4d5; }
+html, body, [data-testid="stAppViewContainer"], .stApp { background:radial-gradient(ellipse at 75% 0%,#12314a 0%,#081a2c 42%,#061321 100%) !important; color:var(--aq-text) !important; }
+.block-container { max-width:1600px; padding-top:1.1rem; padding-bottom:3rem; }
+[data-testid="stHeader"] { background:rgba(7,22,38,.88); }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#0a1a2c 0%,#091626 100%); border-right:1px solid var(--aq-line); }
+[data-testid="stSidebar"] > div { background:transparent; }
+[data-testid="stSidebar"] * { color:#dceaf0; }
+[data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li, label, .stCaption { color:var(--aq-text); }
+h1,h2,h3,h4,h5 { color:#f0f8fa !important; letter-spacing:-.02em; }
+a { color:var(--aq-teal) !important; }
+.aq-topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1.05rem; margin:.1rem 0 1rem 0; background:linear-gradient(105deg,rgba(13,34,55,.96),rgba(14,48,64,.91)); border:1px solid var(--aq-line); border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.15); }
+.aq-brand-lockup { display:flex; align-items:center; gap:.7rem; }
+.aq-brand-symbol { display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:12px; color:#062b2b; font-size:1.45rem; font-weight:800; background:linear-gradient(135deg,var(--aq-mint),var(--aq-teal)); box-shadow:0 0 22px rgba(66,222,195,.24); }
+.aq-brand-name { color:#f2fbfb; font-size:1.02rem; font-weight:850; letter-spacing:.12em; }
+.aq-brand-sub { color:#93b8c2; font-size:.62rem; letter-spacing:.13em; margin-top:.08rem; }
+.aq-topmeta { display:flex; align-items:center; justify-content:flex-end; gap:.55rem; flex-wrap:wrap; color:#d9e9ee; font-size:.78rem; }
+.aq-meta-label { color:#83a3b1; font-size:.64rem; letter-spacing:.11em; }
+.aq-meta-value { padding:.38rem .62rem; border-radius:9px; background:rgba(255,255,255,.055); border:1px solid var(--aq-line); }
+.aq-live { color:var(--aq-mint); font-size:.68rem; letter-spacing:.08em; margin-left:.3rem; }
+.aq-side-brand { padding:.3rem 0 .9rem 0; margin-bottom:.7rem; border-bottom:1px solid var(--aq-line); }
+.aq-side-brand strong { color:#f2fbfb; font-size:1.12rem; letter-spacing:.1em; }
+.aq-side-brand small { display:block; color:#8eb5bf; font-size:.64rem; letter-spacing:.11em; margin-top:.15rem; }
+.aq-hero { padding:1.05rem 1.35rem; border-radius:17px; background:linear-gradient(112deg,rgba(12,35,58,.98) 0%,rgba(15,57,71,.97) 58%,rgba(11,100,94,.9) 100%); color:white; margin-bottom:1rem; border:1px solid rgba(114,229,207,.2); box-shadow:0 14px 32px rgba(0,0,0,.12); }
+.aq-kicker { color:#9aeedb; letter-spacing:.15em; text-transform:uppercase; font-size:.66rem; font-weight:750; opacity:.95; }
+.aq-title { color:#f4ffff; font-size:1.8rem; font-weight:820; line-height:1.14; margin:.28rem 0 .28rem 0; }
+.aq-sub { color:#c6e3e3; font-size:.91rem; max-width:950px; }
+.aq-chip { display:inline-block; border:1px solid rgba(166,244,213,.27); background:rgba(166,244,213,.07); color:#c3f8e8; border-radius:999px; padding:.22rem .58rem; font-size:.69rem; margin:.62rem .28rem 0 0; }
+.aq-card, .aq-panel { border:1px solid var(--aq-line); border-radius:14px; padding:1rem 1.05rem; background:linear-gradient(145deg,rgba(17,43,66,.96),rgba(11,31,50,.96)); min-height:90px; box-shadow:0 10px 24px rgba(0,0,0,.1); }
+.aq-card-label { color:#9ab7c3; font-size:.72rem; font-weight:650; text-transform:uppercase; letter-spacing:.08em; }
+.aq-card-value { color:#effffc; font-size:1.42rem; font-weight:780; margin-top:.3rem; }
+.aq-card-note { color:#9bb6c1; font-size:.75rem; margin-top:.15rem; }
+.aq-answer { padding:1.05rem 1.12rem; border:1px solid rgba(66,222,195,.26); border-radius:14px; background:linear-gradient(160deg,rgba(17,52,67,.94),rgba(12,34,54,.97)); }
+.aq-small { color:#9bb5c2; font-size:.79rem; }
+[data-testid="stMetric"] { border:1px solid var(--aq-line); border-radius:12px; padding:.7rem .8rem; background:linear-gradient(145deg,rgba(17,43,66,.92),rgba(10,29,48,.9)); }
+[data-testid="stMetricLabel"] { color:#9bb5c2 !important; }
+[data-testid="stMetricValue"] { color:#eafff8 !important; }
+[data-testid="stMetricDelta"] { color:var(--aq-mint) !important; }
+.stTabs [data-baseweb="tab-list"] { gap:.35rem; background:rgba(6,19,33,.62); border:1px solid var(--aq-line); padding:.35rem; border-radius:13px; margin-bottom:1rem; }
+.stTabs [data-baseweb="tab"] { color:#a9c0ca; border-radius:9px; padding:.55rem .9rem; height:auto; }
+.stTabs [aria-selected="true"] { color:#eafff8 !important; background:linear-gradient(110deg,rgba(24,94,91,.55),rgba(21,63,80,.72)) !important; }
+.stTabs [data-baseweb="tab-highlight"] { background:var(--aq-teal) !important; }
+.stButton > button, .stFormSubmitButton > button, [data-testid="stDownloadButton"] button { border-radius:10px; border:1px solid rgba(66,222,195,.34); background:linear-gradient(110deg,#117e79,#1b9d8e); color:#f2fffc; font-weight:650; transition:all .15s ease; }
+.stButton > button:hover, .stFormSubmitButton > button:hover { border-color:var(--aq-mint); color:white; box-shadow:0 0 18px rgba(66,222,195,.16); }
+.stTextInput input, .stTextArea textarea, .stNumberInput input { background:#0b2034 !important; color:#e9f6f7 !important; border:1px solid rgba(147,180,199,.25) !important; border-radius:10px !important; }
+[data-baseweb="select"] > div { background:#0b2034 !important; color:#e9f6f7 !important; border-color:rgba(147,180,199,.25) !important; border-radius:10px !important; }
+[data-testid="stFileUploaderDropzone"] { background:rgba(10,33,52,.72); border:1px dashed rgba(66,222,195,.42); border-radius:13px; }
+[data-testid="stExpander"] { background:rgba(13,35,55,.72); border:1px solid var(--aq-line); border-radius:12px; }
+hr { border-color:var(--aq-line) !important; }
+[data-testid="stAlert"] { border-radius:12px; }
 footer { visibility:hidden; }
+@media (max-width:800px) { .aq-topbar { align-items:flex-start; flex-direction:column; } .aq-topmeta { justify-content:flex-start; } .aq-title { font-size:1.5rem; } }
 </style>
 """, unsafe_allow_html=True)
 
@@ -98,7 +133,8 @@ def guard_access() -> None:
 
 def build_provider_config() -> tuple[LLMProvider, str, int, str]:
     with st.sidebar:
-        st.markdown("### API credentials")
+        st.markdown("<div class='aq-side-brand'><strong>✦ AQUILUME</strong><small>KNOWLEDGE INTELLIGENCE STUDIO</small></div>", unsafe_allow_html=True)
+        st.markdown("### Model & retrieval settings")
         gemini_server_key = secret_value("GEMINI_API_KEY", "GOOGLE_API_KEY")
         openai_server_key = secret_value("OPENAI_API_KEY")
         with st.expander("Configure model API keys", expanded=not (gemini_server_key or openai_server_key)):
@@ -119,7 +155,7 @@ def build_provider_config() -> tuple[LLMProvider, str, int, str]:
         answer_provider = st.selectbox("Generation provider", ["Local extractive", "Google Gemini", "OpenAI"], index=0, help="Local mode produces an evidence preview without a generative model. Gemini/OpenAI produce synthesized answers using retrieved evidence.")
         if answer_provider == "Google Gemini":
             api_key = st.session_state["gemini_api_key"]
-            model = st.text_input("Gemini model", value="gemini-3.8-flash", key="gemini_model")
+            model = st.text_input("Gemini model", value="gemini-3.5-flash-lite", key="gemini_model")
         elif answer_provider == "OpenAI":
             api_key = st.session_state["openai_api_key"]
             model = st.text_input("OpenAI model", value="gpt-6.3-astra", key="openai_model")
@@ -265,20 +301,23 @@ guard_access()
 llm_provider, retrieval_mode, top_k, answer_provider_name = build_provider_config()
 
 with st.sidebar:
-    st.markdown("<div style='font-size:1.5rem;font-weight:800;letter-spacing:.04em'>✦ AQUILUME</div><div class='aq-small'>KNOWLEDGE INTELLIGENCE STUDIO</div>", unsafe_allow_html=True)
-    st.markdown("Ask across your files. Get answers with evidence.")
+    st.markdown("<div class='aq-small'>Ask across your files. Get answers with evidence.</div>", unsafe_allow_html=True)
+    st.divider()
+    st.markdown("### Connection status")
     if llm_provider.provider != "Local extractive" and not llm_provider.api_key:
-        st.warning("No generation API key configured. Answers will use local evidence preview until a key is supplied.")
+        st.warning("No generation API key configured. Local evidence mode remains available.")
     elif llm_provider.provider != "Local extractive":
         st.success(f"Generation: {llm_provider.provider}")
+    else:
+        st.info("Generation: Local evidence preview")
+    st.caption(f"Workspace ID: {st.session_state.workspace_id}")
 
 st.markdown("""
 <div class='aq-hero'>
   <div class='aq-kicker'>DOCUMENT INTELLIGENCE · GROUNDED GENERATION · SOURCE TRACEABILITY</div>
-  <div class='aq-title'>AQUILUME</div>
-  <div style='font-size:1.08rem;font-weight:650;margin-bottom:.35rem'>Knowledge Intelligence Studio</div>
-  <div class='aq-sub'>Bring PDFs, Word files, spreadsheets, CSVs, text and logs together. Ask questions across them and inspect the evidence behind every answer.</div>
-  <div style='margin-top:.8rem'><span class='aq-chip'>Multi-format ingestion</span><span class='aq-chip'>Hybrid retrieval</span><span class='aq-chip'>Grounded answers</span><span class='aq-chip'>Source citations</span></div>
+  <div class='aq-title'>Knowledge, connected.</div>
+  <div class='aq-sub'>Search across PDFs, Word files, spreadsheets and operational records. Explore evidence, inspect source locations and generate answers grounded in your documents.</div>
+  <div style='margin-top:.2rem'><span class='aq-chip'>Multi-format ingestion</span><span class='aq-chip'>Hybrid retrieval</span><span class='aq-chip'>Gemini-powered answers</span><span class='aq-chip'>Traceable citations</span></div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -292,7 +331,120 @@ with m2: st.metric("Indexed passages", idx.get("chunks", 0))
 with m3: st.metric("Extracted characters", f"{idx.get('characters', 0):,}")
 with m4: st.metric("Workspace size", f"{total_bytes / (1024*1024):.1f} MB")
 
-tab_workspace, tab_ask, tab_sources, tab_about = st.tabs(["① Knowledge Workspace", "② Ask & Explore", "③ Sources & Index", "④ Demo Guide"])
+tab_dashboard, tab_workspace, tab_ask, tab_sources, tab_about = st.tabs(["Dashboard", "My Documents", "AI Search", "Sources & Index", "Demo Guide"])
+
+with tab_dashboard:
+    st.markdown("<div class='aq-kicker'>WORKSPACE OVERVIEW</div><h2 style='margin-top:.1rem'>Document intelligence cockpit</h2><p class='aq-small'>Review your documents, inspect PDF pages and ask questions with evidence.</p>", unsafe_allow_html=True)
+    viewer_col, intel_col = st.columns([1.55, 1], gap="large")
+
+    with viewer_col:
+        st.markdown("### Document viewer")
+        pdf_records = [f for f in active_files if Path(f["name"]).suffix.lower() == ".pdf"]
+        if pdf_records:
+            selected_pdf_name = st.selectbox("Select a PDF", [f["name"] for f in pdf_records], key="dashboard_pdf_selection")
+            selected_pdf = next(f for f in pdf_records if f["name"] == selected_pdf_name)
+            try:
+                import fitz
+                pdf_doc = fitz.open(stream=selected_pdf["data"], filetype="pdf")
+                page_count = pdf_doc.page_count
+                page_number = st.number_input(
+                    "Page", min_value=1, max_value=max(1, page_count), value=1, step=1,
+                    key=f"dashboard_pdf_page_{selected_pdf['sha256'][:10]}",
+                )
+                page = pdf_doc.load_page(int(page_number) - 1)
+                pixmap = page.get_pixmap(matrix=fitz.Matrix(1.18, 1.18), alpha=False)
+                st.image(pixmap.tobytes("png"), use_container_width=True)
+                st.caption(f"{selected_pdf_name} · Page {int(page_number)} of {page_count} · PDF preview")
+                pdf_doc.close()
+            except Exception as exc:
+                st.warning(f"PDF preview is unavailable for this file: {exc}")
+        elif active_files:
+            st.info("No PDF is currently uploaded. Your other formats are available in My Documents and Sources & Index.")
+            for record in active_files[:8]:
+                ext = Path(record["name"]).suffix.upper().replace(".", "") or "FILE"
+                st.markdown(f"**{record['name']}**  ·  \`{ext}\`  ·  {len(record['data']) / 1024:.1f} KB")
+        else:
+            st.info("Your workspace is ready. Open **My Documents** to upload PDFs, Word files, spreadsheets, CSVs or logs.")
+
+        st.markdown("### Document metadata")
+        if active_files:
+            latest_file = active_files[-1]
+            meta_a, meta_b, meta_c = st.columns(3)
+            meta_a.metric("Files", len(active_files))
+            meta_b.metric("Latest file", Path(latest_file["name"]).suffix.upper().replace(".", "") or "FILE")
+            meta_c.metric("Indexed passages", idx.get("chunks", 0))
+        else:
+            st.caption("No documents have been added to this workspace yet.")
+
+    with intel_col:
+        st.markdown("### Document Intelligence")
+        st.markdown("<div class='aq-small'>Ask a question against your indexed knowledge base. Answers are accompanied by source evidence.</div>", unsafe_allow_html=True)
+        with st.form("dashboard_question_form", clear_on_submit=False):
+            dashboard_question = st.text_area(
+                "Your question", placeholder="Ask anything about your uploaded documents…",
+                height=105, key="dashboard_question_input",
+            )
+            dashboard_ask = st.form_submit_button(
+                "Ask AQUILUME", type="primary", use_container_width=True,
+                disabled=st.session_state.retriever is None,
+            )
+        if st.session_state.retriever is None:
+            st.info("Upload documents and build the knowledge index to start asking questions.")
+        if dashboard_ask:
+            if not dashboard_question.strip():
+                st.warning("Enter a question first.")
+            else:
+                try:
+                    query_embedding = None
+                    if st.session_state.retriever.embeddings is not None:
+                        emb_provider = get_embedding_provider(idx.get("retrieval_mode", retrieval_mode))
+                        if emb_provider:
+                            query_embedding = emb_provider.embed([dashboard_question], task="query")[0]
+                    with st.spinner("Retrieving evidence and preparing the answer…"):
+                        effective_provider = llm_provider
+                        if llm_provider.provider != "Local extractive" and not llm_provider.api_key:
+                            effective_provider = LLMProvider("Local extractive")
+                        answer, hits, engine = answer_question(
+                            dashboard_question, st.session_state.retriever, effective_provider,
+                            top_k=top_k, query_embedding=query_embedding,
+                            history=st.session_state.history,
+                        )
+                    record = {
+                        "question": dashboard_question, "answer": answer, "engine": engine,
+                        "hits": hits, "time": time.strftime("%H:%M:%S"),
+                    }
+                    st.session_state.history.append({"question": dashboard_question, "answer": answer})
+                    st.session_state.last_answer = record
+                except ProviderError as exc:
+                    st.error(str(exc))
+                except Exception as exc:
+                    st.exception(exc)
+
+        if st.session_state.last_answer:
+            result = st.session_state.last_answer
+            st.markdown("<div class='aq-answer'><div class='aq-kicker'>LATEST RESPONSE</div></div>", unsafe_allow_html=True)
+            st.markdown(f"**{result['question']}**")
+            st.markdown(result["answer"])
+            with st.expander(f"References · {len(result['hits'])} passages", expanded=True):
+                for hit in result["hits"][:5]:
+                    chunk = hit.chunk
+                    st.markdown(f"**[{chunk.source_id}] {chunk.filename}**")
+                    st.caption(chunk.locator)
+                    st.write(chunk.text[:480])
+        else:
+            st.markdown("<div class='aq-panel'><div class='aq-kicker'>GROUNDED ANSWERS</div><h4>Ask. Verify. Explore.</h4><p class='aq-small'>AQUILUME retrieves relevant passages and keeps source locations visible so users can verify each answer.</p></div>", unsafe_allow_html=True)
+
+    st.divider()
+    st.markdown("### Document processing stats")
+    stat_a, stat_b, stat_c, stat_d = st.columns(4)
+    stat_a.metric("Documents uploaded", len(active_files))
+    stat_b.metric("Passages indexed", idx.get("chunks", 0))
+    stat_c.metric("Extracted characters", f"{idx.get('characters', 0):,}")
+    stat_d.metric("Semantic indexing", "Ready" if idx.get("semantic") else ("Local hybrid" if idx.get("chunks") else "Not built"))
+    st.caption(
+        f"Retrieval: {idx.get('retrieval_mode', 'Not configured')} · "
+        f"Last index build: {idx.get('indexed_at', 'Not yet indexed')}"
+    )
 
 with tab_workspace:
     st.subheader("Build a knowledge workspace")
