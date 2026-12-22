@@ -383,7 +383,6 @@ def render_voice_question(prefix: str, llm_provider: LLMProvider, top_k: int) ->
             try:
                 with st.spinner("Retrieving evidence and preparing the answer…"):
                     run_rag_question(transcript, llm_provider, top_k)
-                st.success("Voice question answered. Review the answer and evidence below.")
                 st.rerun()
             except ProviderError as exc:
                 st.error(str(exc))
@@ -393,10 +392,10 @@ def render_voice_question(prefix: str, llm_provider: LLMProvider, top_k: int) ->
 
 def render_answer_speech(answer: str) -> None:
     """Offer browser-native spoken playback without another paid API call."""
-    clean_text = re.sub(r"\\[S\\d+\\]", "", answer)
-    clean_text = re.sub(r"(?m)^\\s{0,3}#{1,6}\\s*", "", clean_text)
+    clean_text = re.sub(r"\[S\d+\]", "", answer)
+    clean_text = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", clean_text)
     clean_text = re.sub(r"[>*_\u0060]", "", clean_text)
-    clean_text = re.sub(r"\\n{2,}", ". ", clean_text).strip()
+    clean_text = re.sub(r"\n{2,}", ". ", clean_text).strip()
     safe_text = json.dumps(clean_text, ensure_ascii=False).replace("</", "<\\/")
     markup = f"""
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:system-ui,sans-serif">
