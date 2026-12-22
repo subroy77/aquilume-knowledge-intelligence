@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from aquilume.chunking import make_chunks
 from aquilume.parsers import DocumentParseError, ParsedDocument, parse_document
@@ -296,6 +297,157 @@ def make_answer_markdown(question: str, answer: str, hits: list, engine: str) ->
     return "\n".join(out)
 
 
+
+def run_rag_question(question: str, llm_provider: LLMProvider, top_k: int) -> dict:
+    """Run the existing retrieval-and-answer pipeline for a typed or transcribed question."""
+    if not question.strip():
+        raise ProviderError("Enter a question first.")
+    if st.session_state.retriever is None:
+        raise ProviderError("Build the knowledge index before asking a question.")
+
+    query_embedding = None
+    index_info = st.session_state.index_info
+    if st.session_state.retriever.embeddings is not None:
+        embedding_provider = get_embedding_provider(index_info.get("retrieval_mode", "Local hybrid search"))
+        if embedding_provider:
+            query_embedding = embedding_provider.embed([question], task="query")[0]
+
+    effective_provider = llm_provider
+    if llm_provider.provider != "Local extractive" and not llm_provider.api_key:
+        effective_provider = LLMProvider("Local extractive")
+
+    answer, hits, engine = answer_question(
+        question,
+        st.session_state.retriever,
+        effective_provider,
+        top_k=top_k,
+        query_embedding=query_embedding,
+        history=st.session_state.history,
+    )
+    record = {
+        "question": question,
+        "answer": answer,
+        "engine": engine,
+        "hits": hits,
+        "time": time.strftime("%H:%M:%S"),
+    }
+    st.session_state.history.append({"question": question, "answer": answer})
+    st.session_state.last_answer = record
+    return record
+
+
+def transcribe_voice_question(audio_bytes: bytes) -> str:
+    """Use the Gemini API key already configured for AQUILUME to transcribe a WAV recording."""
+    gemini_key = (
+        st.session_state.get("gemini_api_key", "").strip()
+        or secret_value("GEMINI_API_KEY", "GOOGLE_API_KEY")
+    )
+    if not gemini_key:
+        raise ProviderError("Voice questions require a Gemini API key. Configure it in Streamlit Secrets or the sidebar.")
+    transcriber = LLMProvider("Google Gemini", gemini_key, "gemini-3.5-flash-lite")
+    return transcriber.transcribe_audio(audio_bytes, mime_type="audio/wav")
+
+
+def render_voice_question(prefix: str, llm_provider: LLMProvider, top_k: int) -> None:
+    """Render a record → transcribe → review → ask workflow."""
+    st.markdown("#### Ask by voice")
+    st.caption("Record your question, review the transcription, then send it to the same RAG pipeline as a typed question.")
+    recording = st.audio_input(
+        "Record a voice question",
+        sample_rate=16000,
+        key=f"{prefix}_voice_recording",
+        disabled=st.session_state.retriever is None,
+        help="Your recording is sent to Gemini for transcription. You can edit the recognised words before asking.",
+    )
+    if recording:
+        st.audio(recording, format="audio/wav")
+        if st.button("Transcribe voice question", key=f"{prefix}_transcribe_voice", use_container_width=True):
+            try:
+                with st.spinner("Recognising your speech…"):
+                    transcript = transcribe_voice_question(recording.getvalue())
+                st.session_state[f"{prefix}_voice_transcript"] = transcript
+                st.rerun()
+            except ProviderError as exc:
+                st.error(str(exc))
+            except Exception as exc:
+                st.error(f"Voice transcription failed: {exc}")
+
+    transcript_key = f"{prefix}_voice_transcript"
+    if transcript_key in st.session_state:
+        transcript = st.text_area(
+            "Review or edit the recognised question",
+            key=transcript_key,
+            height=90,
+        )
+        if st.button("Ask AQUILUME with this voice question", key=f"{prefix}_ask_voice", type="primary", use_container_width=True):
+            try:
+                with st.spinner("Retrieving evidence and preparing the answer…"):
+                    run_rag_question(transcript, llm_provider, top_k)
+                st.success("Voice question answered. Review the answer and evidence below.")
+                st.rerun()
+            except ProviderError as exc:
+                st.error(str(exc))
+            except Exception as exc:
+                st.exception(exc)
+
+
+def render_answer_speech(answer: str) -> None:
+    """Offer browser-native spoken playback without another paid API call."""
+    clean_text = re.sub(r"\\[S\\d+\\]", "", answer)
+    clean_text = re.sub(r"(?m)^\\s{0,3}#{1,6}\\s*", "", clean_text)
+    clean_text = re.sub(r"[>*_\u0060]", "", clean_text)
+    clean_text = re.sub(r"\\n{2,}", ". ", clean_text).strip()
+    safe_text = json.dumps(clean_text, ensure_ascii=False).replace("</", "<\\/")
+    markup = f"""
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:system-ui,sans-serif">
+      <select id="aq-voice-language" aria-label="Speech language"
+        style="background:#102b41;color:#e9f8f5;border:1px solid #366477;border-radius:9px;padding:9px">
+        <option value="en-IN" selected>English (India)</option>
+        <option value="en-US">English (US)</option>
+        <option value="en-GB">English (UK)</option>
+        <option value="hi-IN">Hindi</option>
+        <option value="de-DE">German</option>
+      </select>
+      <button id="aq-speak" style="background:#127e78;color:white;border:1px solid #42dec3;border-radius:9px;padding:9px 13px;cursor:pointer">▶ Listen to answer</button>
+      <button id="aq-stop" style="background:#102b41;color:#c6dce2;border:1px solid #366477;border-radius:9px;padding:9px 13px;cursor:pointer">■ Stop</button>
+      <span id="aq-speech-status" style="color:#9bb8c5;font-size:12px"></span>
+    </div>
+    <script>
+      const aqAnswer = {safe_text};
+      const aqSynth = window.speechSynthesis;
+      const aqSpeak = document.getElementById("aq-speak");
+      const aqStop = document.getElementById("aq-stop");
+      const aqLanguage = document.getElementById("aq-voice-language");
+      const aqStatus = document.getElementById("aq-speech-status");
+      aqSpeak.addEventListener("click", () => {{
+        if (!aqSynth || !window.SpeechSynthesisUtterance) {{
+          aqStatus.textContent = "Speech playback is not supported by this browser.";
+          return;
+        }}
+        aqSynth.cancel();
+        const utterance = new SpeechSynthesisUtterance(aqAnswer);
+        utterance.lang = aqLanguage.value;
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        const voices = aqSynth.getVoices();
+        const wanted = aqLanguage.value.toLowerCase();
+        const selected = voices.find(v => v.lang.toLowerCase() === wanted)
+          || voices.find(v => v.lang.toLowerCase().startsWith(wanted.split("-")[0]));
+        if (selected) utterance.voice = selected;
+        utterance.onstart = () => aqStatus.textContent = "Playing…";
+        utterance.onend = () => aqStatus.textContent = "Playback complete";
+        utterance.onerror = () => aqStatus.textContent = "Playback could not start.";
+        aqSynth.speak(utterance);
+      }});
+      aqStop.addEventListener("click", () => {{
+        if (aqSynth) aqSynth.cancel();
+        aqStatus.textContent = "Playback stopped";
+      }});
+    </script>
+    """
+    components.html(markup, height=58, scrolling=False)
+
+
 init_state()
 guard_access()
 llm_provider, retrieval_mode, top_k, answer_provider_name = build_provider_config()
@@ -405,40 +557,22 @@ with tab_dashboard:
         if st.session_state.retriever is None:
             st.info("Upload documents and build the knowledge index to start asking questions.")
         if dashboard_ask:
-            if not dashboard_question.strip():
-                st.warning("Enter a question first.")
-            else:
-                try:
-                    query_embedding = None
-                    if st.session_state.retriever.embeddings is not None:
-                        emb_provider = get_embedding_provider(idx.get("retrieval_mode", retrieval_mode))
-                        if emb_provider:
-                            query_embedding = emb_provider.embed([dashboard_question], task="query")[0]
-                    with st.spinner("Retrieving evidence and preparing the answer…"):
-                        effective_provider = llm_provider
-                        if llm_provider.provider != "Local extractive" and not llm_provider.api_key:
-                            effective_provider = LLMProvider("Local extractive")
-                        answer, hits, engine = answer_question(
-                            dashboard_question, st.session_state.retriever, effective_provider,
-                            top_k=top_k, query_embedding=query_embedding,
-                            history=st.session_state.history,
-                        )
-                    record = {
-                        "question": dashboard_question, "answer": answer, "engine": engine,
-                        "hits": hits, "time": time.strftime("%H:%M:%S"),
-                    }
-                    st.session_state.history.append({"question": dashboard_question, "answer": answer})
-                    st.session_state.last_answer = record
-                except ProviderError as exc:
-                    st.error(str(exc))
-                except Exception as exc:
-                    st.exception(exc)
+            try:
+                with st.spinner("Retrieving evidence and preparing the answer…"):
+                    run_rag_question(dashboard_question, llm_provider, top_k)
+            except ProviderError as exc:
+                st.error(str(exc))
+            except Exception as exc:
+                st.exception(exc)
+
+        render_voice_question("dashboard", llm_provider, top_k)
 
         if st.session_state.last_answer:
             result = st.session_state.last_answer
             st.markdown("<div class='aq-answer'><div class='aq-kicker'>LATEST RESPONSE</div></div>", unsafe_allow_html=True)
             st.markdown(f"**{result['question']}**")
             st.markdown(result["answer"])
+            render_answer_speech(result["answer"])
             with st.expander(f"References · {len(result['hits'])} passages", expanded=True):
                 for hit in result["hits"][:5]:
                     chunk = hit.chunk
@@ -540,32 +674,15 @@ with tab_ask:
                 ask = st.form_submit_button("Ask AQUILUME", type="primary", use_container_width=True)
             with qcol2:
                 st.caption("Ask a factual question, compare documents, summarize a procedure or request a cross-file lookup.")
+        render_voice_question("search", llm_provider, top_k)
         if ask:
-            if not question.strip():
-                st.warning("Enter a question first.")
-            else:
-                try:
-                    query_embedding = None
-                    if st.session_state.retriever.embeddings is not None:
-                        emb_provider = get_embedding_provider(idx.get("retrieval_mode", retrieval_mode))
-                        if emb_provider:
-                            query_embedding = emb_provider.embed([question], task="query")[0]
-                    with st.spinner("Retrieving evidence and preparing the answer…"):
-                        effective_provider = llm_provider
-                        if llm_provider.provider != "Local extractive" and not llm_provider.api_key:
-                            effective_provider = LLMProvider("Local extractive")
-                        answer, hits, engine = answer_question(
-                            question, st.session_state.retriever, effective_provider,
-                            top_k=top_k, query_embedding=query_embedding,
-                            history=st.session_state.history,
-                        )
-                    record = {"question": question, "answer": answer, "engine": engine, "hits": hits, "time": time.strftime("%H:%M:%S")}
-                    st.session_state.history.append({"question": question, "answer": answer})
-                    st.session_state.last_answer = record
-                except ProviderError as exc:
-                    st.error(str(exc))
-                except Exception as exc:
-                    st.exception(exc)
+            try:
+                with st.spinner("Retrieving evidence and preparing the answer…"):
+                    run_rag_question(question, llm_provider, top_k)
+            except ProviderError as exc:
+                st.error(str(exc))
+            except Exception as exc:
+                st.exception(exc)
         if st.session_state.last_answer:
             result = st.session_state.last_answer
             st.markdown("---")
@@ -574,6 +691,7 @@ with tab_ask:
             if result["engine"] == "Local hybrid retrieval":
                 st.info("Evidence preview mode: no generative model was called. Configure Gemini or OpenAI in the sidebar for a synthesized answer.")
             st.markdown(result["answer"])
+            render_answer_speech(result["answer"])
             with st.expander(f"Retrieved evidence ({len(result['hits'])} passages)", expanded=True):
                 for rank, hit in enumerate(result["hits"], start=1):
                     c = hit.chunk
@@ -644,6 +762,6 @@ PDF (text-based), DOCX, legacy DOC (requires `antiword`), XLSX, XLSM, XLS, CSV, 
 - Answers are only as reliable as the extracted content and retrieved evidence. Verify important decisions against original documents.
 """)
     st.markdown("---")
-    st.markdown("**Privacy for this prototype:** uploaded document bytes, extracted passages and conversation history are kept in the active Streamlit session's memory. The app does not write uploaded files to its own permanent document store. A model provider receives the question and retrieved excerpts when generation or semantic embeddings are enabled. Do not upload confidential customer data to a public demo until access control, retention, provider agreements and deployment security have been reviewed.")
+    st.markdown("**Privacy for this prototype:** uploaded document bytes, extracted passages and conversation history are kept in the active Streamlit session's memory. The app does not write uploaded files to its own permanent document store. A model provider receives the question and retrieved excerpts when generation or semantic embeddings are enabled. When voice input is used, the recorded WAV is sent to Gemini for transcription before the recognised question enters the RAG pipeline. Spoken-answer playback uses the browser's built-in speech synthesis. Do not upload confidential customer data to a public demo until access control, retention, provider agreements and deployment security have been reviewed.")
 
 st.markdown("<div style='margin-top:2rem;padding-top:1rem;border-top:1px solid #e3eaf2;color:#64748b;font-size:.76rem'>AQUILUME · Knowledge Intelligence Studio · Demonstration prototype · Verify source evidence before operational decisions.</div>", unsafe_allow_html=True)
