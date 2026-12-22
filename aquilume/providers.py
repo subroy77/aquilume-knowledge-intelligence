@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import time
 from typing import Iterable
 
@@ -65,6 +66,57 @@ class LLMProvider:
                 raise ProviderError(f"No text was returned by OpenAI. Response ID: {data.get('id', 'unknown')}")
             return answer
         raise ProviderError(f"Unsupported generation provider: {self.provider}")
+
+    def transcribe_audio(self, audio_bytes: bytes, mime_type: str = "audio/wav") -> str:
+        """Transcribe a short microphone recording with Gemini audio understanding."""
+        if self.provider != "Google Gemini":
+            raise ProviderError("Voice transcription currently requires the Google Gemini provider.")
+        if not self.api_key:
+            raise ProviderError("A Gemini API key is required for voice transcription.")
+        if not audio_bytes:
+            raise ProviderError("The microphone recording is empty.")
+        if len(audio_bytes) > 10 * 1024 * 1024:
+            raise ProviderError("The voice recording is larger than 10 MB. Please record a shorter question.")
+
+        encoded_audio = base64.b64encode(audio_bytes).decode("ascii")
+        model = self.model or "gemini-3.5-flash-lite"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{
+                "role": "user",
+                "parts": [
+                    {
+                        "text": (
+                            "Transcribe the spoken audio faithfully in the language spoken. "
+                            "Return only the words that were spoken. Do not answer the question, "
+                            "summarize, or add commentary. Preserve technical terms, acronyms, "
+                            "identifiers, and numbers. If no intelligible speech is present, "
+                            "return an empty transcript."
+                        )
+                    },
+                    {"inlineData": {"mimeType": mime_type, "data": encoded_audio}},
+                ],
+            }],
+            "generationConfig": {"temperature": 0, "maxOutputTokens": 600},
+        }
+        data = self._post(
+            url,
+            {"Content-Type": "application/json", "x-goog-api-key": self.api_key},
+            payload,
+        )
+        transcripts = []
+        for candidate in data.get("candidates", []):
+            content = candidate.get("content", {})
+            for part in content.get("parts", []):
+                text = part.get("text")
+                if text:
+                    transcripts.append(text)
+            if transcripts:
+                break
+        transcript = "\n".join(transcripts).strip()
+        if not transcript:
+            raise ProviderError("Gemini could not detect a clear spoken question. Please try recording again or type your question.")
+        return transcript
 
     def embed(self, texts: list[str], task: str = "document") -> list[list[float]]:
         if not self.api_key:
