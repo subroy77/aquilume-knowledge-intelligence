@@ -376,7 +376,7 @@ with tab_dashboard:
             st.info("No PDF is currently uploaded. Your other formats are available in My Documents and Sources & Index.")
             for record in active_files[:8]:
                 ext = Path(record["name"]).suffix.upper().replace(".", "") or "FILE"
-                st.markdown(f"**{record['name']}**  ·  \`{ext}\`  ·  {len(record['data']) / 1024:.1f} KB")
+                st.markdown(f"**{record['name']}**  ·  `{ext}`  ·  {len(record['data']) / 1024:.1f} KB")
         else:
             st.info("Your workspace is ready. Open **My Documents** to upload PDFs, Word files, spreadsheets, CSVs or logs.")
 
