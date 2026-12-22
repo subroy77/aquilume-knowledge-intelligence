@@ -30,6 +30,8 @@ provisional working name, not a cleared or registered trademark. See
 - Optional dense semantic embeddings using Gemini (`gemini-embedding-001`) or OpenAI (`text-embedding-3-small`) APIs.
 - Optional grounded answer generation using Gemini or the OpenAI Responses API.
 - Source-aware prompts, citations such as `[S1]`, retrieved-passage inspection and Markdown answer export.
+- Voice questions: record a microphone question, transcribe it with Gemini audio understanding, review/edit the transcript, then send it through the same RAG pipeline.
+- Spoken answers: read generated answers aloud using the browser's built-in speech synthesis, with language selection and stop controls.
 - In-memory, session-scoped workspaces; uploads are not persisted to a permanent document store by this application.
 - Synthetic frozen-food sample pack with PDF, Word, Excel, CSV, LOG and TXT files.
 - Streamlit Community Cloud and Docker deployment scaffolding.
@@ -76,7 +78,7 @@ Install Python 3.11+, then run `run_windows.bat`.
 2. Select **Load sample knowledge pack**.
 3. Keep **Local hybrid search** for a no-key retrieval demonstration, or select a semantic embedding provider after configuring its API key.
 4. Click **Build / Rebuild Knowledge Index**.
-5. Open **Ask & Explore** and ask, for example:
+5. Open **AI Search** or the Dashboard's Document Intelligence panel and ask a question by typing or using **Ask by voice**. Voice questions require the configured Gemini API key; the recognised transcript can be edited before submission.
 
    - Which batch is associated with the freezer warning, and what happened to current and vibration?
    - What does the operations handbook say the software should do when a pasteurisation parameter deviates?
@@ -84,7 +86,8 @@ Install Python 3.11+, then run `run_windows.bat`.
    - What is the recorded quantity for batch B-2402, and why was it held for review?
    - Compare the freezer event log with the maintenance response SOP. What action is recommended, and what should not be automated?
 
-6. Expand **Retrieved evidence** to inspect the files and locations behind the answer.
+6. Use **Listen to answer** to hear the response in a browser-supported voice, then expand **Retrieved evidence** to inspect the files and locations.
+tions behind the answer.
 
 All names, assets, readings, process limits, events and batch records in the sample pack are fictional demonstration data. They are not operating specifications or actual customer records.
 
