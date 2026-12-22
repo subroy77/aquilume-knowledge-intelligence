@@ -60,7 +60,7 @@ You may configure both provider keys. Do not put real values in GitHub, chat mes
 
 With `APP_ACCESS_CODE` configured, visitors must enter the shared code before using the public URL. This is a basic demo gate, not enterprise authentication or per-customer identity management. If no access code is configured, the public app is open to anyone who can reach the URL.
 
-A shared server-side model API key can incur charges. Monitor provider usage, rotate the key when needed, and disable/remove it after a public demo if no longer required. The app does not currently enforce per-user token budgets or robust rate limits.
+A shared server-side model API key can incur charges. Monitor provider usage, rotate the key when needed, and disable/remove it after a public demo if no longer required. Voice questions send the recorded WAV to Gemini for transcription; spoken-answer playback uses browser-native speech synthesis. The app does not currently enforce per-user token budgets or robust rate limits.
 
 ## D. Make the deployed app public while keeping GitHub private
 
