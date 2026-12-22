@@ -313,6 +313,20 @@ with st.sidebar:
     st.caption(f"Workspace ID: {st.session_state.workspace_id}")
 
 st.markdown("""
+<div class='aq-topbar'>
+  <div class='aq-brand-lockup'>
+    <span class='aq-brand-symbol'>✦</span>
+    <div><div class='aq-brand-name'>AQUILUME</div><div class='aq-brand-sub'>KNOWLEDGE INTELLIGENCE STUDIO</div></div>
+  </div>
+  <div class='aq-topmeta'>
+    <span class='aq-meta-label'>WORKSPACE</span><span class='aq-meta-value'>Demo Workspace</span>
+    <span class='aq-meta-label'>PROJECT</span><span class='aq-meta-value'>Knowledge Intelligence</span>
+    <span class='aq-live'>● LIVE DEMO</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
 <div class='aq-hero'>
   <div class='aq-kicker'>DOCUMENT INTELLIGENCE · GROUNDED GENERATION · SOURCE TRACEABILITY</div>
   <div class='aq-title'>Knowledge, connected.</div>
